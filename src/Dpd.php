@@ -89,6 +89,17 @@ class Dpd
         'Returning to Sender'                                 => 'Na cestě zpátky',
         'Returned to Sender'                                  => 'Na cestě zpátky',
         'Vráceno odesílateli'                                 => 'Na cestě zpátky',
+        # Known depot noise. latestMappableEvent skips these, so a real scan stays.
+        # The map entry stops the weekly unmapped report when no real scan exists.
+        'Parcel was not stocked - with COD'                   => 'V přepravě',
+        'Parcel was not stocked - without COD'                => 'V přepravě',
+        'Parcel was damaged - without COD'                    => 'V přepravě',
+        'Parcel was dispatched'                               => 'V přepravě',
+        'End of exception - with COD'                         => 'V přepravě',
+        'End of exception - without COD'                      => 'V přepravě',
+        'Expired storage time - with COD'                     => 'V přepravě',
+        'Expired storage time - without COD'                  => 'V přepravě',
+        'Resend sms notification'                             => 'V přepravě',
     ];
 
     # GeoAPI noise — skip when choosing current status so code 18 cannot hide pickup.
@@ -107,6 +118,7 @@ class Dpd
         'Expired storage time - without COD',
         'End of exception - with COD',
         'End of exception - without COD',
+        'Resend sms notification',
     ];
 
     # Match by description only — DPD reuses numeric codes (e.g. 6 vs 06) for unrelated events.

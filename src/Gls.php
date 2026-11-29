@@ -67,6 +67,7 @@ class Gls
         'Damaged'                          => 'V přepravě',
         'Poškozeno'                        => 'V přepravě',
         'Nesprávná adresa'                 => 'V přepravě',
+        'Nedostupná adresa'                => 'V přepravě',
         'Nesprávná adresa (neúplná)'       => 'V přepravě',
         'Nesprávná trasa'                  => 'V přepravě',
         'Balík bez aktuálního pohybu'      => 'V přepravě',
