@@ -156,7 +156,17 @@ class Dpd
 
     public static function getCostFor(ParcelableContract $parcelable): float
     {
-        return 60.0;
+        $weight = $parcelable->weight * config('parcelable.DPD_WEIGHT_MULTIPLIER');
+        $service = $parcelable->delivery === 'DPD Pickup' ? 'pickup' : 'private';
+        $priceList = config('parcelable.DPD_PRICE_LIST');
+        $bands = ($priceList[$parcelable->country] ?? $priceList['DE'])[$service];
+
+        $baseCost = collect($bands)->first(fn($cost, $weightLimit) => $weight <= $weightLimit) ?? end($bands);
+        $fuelSurcharge = $baseCost * config('parcelable.DPD_FUEL_SURCHARGE');
+        $tollSurcharge = ceil($weight) * config('parcelable.DPD_TOLL_SURCHARGE');
+        $codSurcharge = $parcelable->is_cod ? config('parcelable.DPD_COD_COSTS') : 0;
+
+        return round($baseCost + $fuelSurcharge + $tollSurcharge + $codSurcharge, 2);
     }
 
     public static function createFrom(
