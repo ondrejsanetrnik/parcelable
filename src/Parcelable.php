@@ -291,7 +291,7 @@ trait Parcelable
             'size'               => $this->size_for_external_carrier,
             'cod'                => $this->cod_for_parcel,
             'value'              => $this->value_for_parcel,
-            'weight'             => min(10, $this->weight / 0.5 ?: 1),
+            'weight'             => Packeta::declaredWeight((float)$this->weight),
             'eshop'              => $this->eshop,
         ];
     }
