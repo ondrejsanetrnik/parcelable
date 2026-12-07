@@ -580,9 +580,19 @@ class Gls
         UnmappedCarrierStatusRecorder::record('GLS', $statusDescription, $parcelNumber);
     }
 
+    # Prices and surcharges come from the GLS invoices (config parcelable.GLS_*). GLS bills its own measured weight.
+    # CZ ParcelShop goes on the client 53009014 with a different contract: flat price, no fuel and toll surcharge.
     public static function getCostFor(ParcelableContract $parcelable): float
     {
         $weight = $parcelable->weight * config('parcelable.GLS_WEIGHT_MULTIPLIER');
+        $isParcelShop = $parcelable->delivery == 'GLS ParcelShop';
+        $codCardPayment = $parcelable->price_czk * config('parcelable.GLS_COD_CARD_PAYMENT');
+
+        if ($isParcelShop && $parcelable->country == 'CZ') {
+            $codSurcharge = $parcelable->is_cod ? config('parcelable.GLS_PARCELSHOP_CZ_COD_COSTS') + $codCardPayment : 0;
+
+            return round(config('parcelable.GLS_PARCELSHOP_CZ_PRICE') + $codSurcharge, 2);
+        }
 
         $zone = match ($parcelable->country) {
             'CZ' => 0,
@@ -598,24 +608,17 @@ class Gls
 
         $tollSurcharge = $parcelable->country == 'CZ' ? config('parcelable.GLS_TOLL_SURCHARGE_DOMESTIC') : config('parcelable.GLS_TOLL_SURCHARGE_FOREIGN');
         $codCosts = $parcelable->country == 'CZ' ? config('parcelable.GLS_COD_COSTS_DOMESTIC') : config('parcelable.GLS_COD_COSTS_FOREIGN');
-        $codCosts += $parcelable->price_czk * config('parcelable.GLS_COD_CARD_PAYMENT');
-        $dieselSurcharge = config('parcelable.GLS_DIESEL_SURCHARGE');
-
-        $codSurcharge = $parcelable->is_cod ? $codCosts : 0;
+        $codSurcharge = $parcelable->is_cod ? $codCosts + $codCardPayment : 0;
 
         $selectedCountryCosts = collect(config('parcelable.GLS_PRICE_LIST.' . $zone));
 
         # Take the first cost that is greater than or equal to the weight
-        $baseCost = $selectedCountryCosts->first(fn($cost, $weightLimit) => $weight <= $weightLimit);
+        $baseCost = $selectedCountryCosts->first(fn($cost, $weightLimit) => $weight <= $weightLimit) ?? $selectedCountryCosts->last();
+        $dieselSurcharge = config('parcelable.GLS_DIESEL_SURCHARGE') * $baseCost;
 
-        if ($parcelable->delivery == 'GLS ParcelShop') {
-            # If the delivery is to a ParcelShop, we use the costs for ParcelShop
-            if ($parcelable->country == 'CZ') {
-                $baseCost = 32;
-                $tollSurcharge = $dieselSurcharge = 0; # No toll surcharge for ParcelShop in CZ
-            } else $baseCost = $baseCost - 27;
-        }
+        # Abroad, GLS gives a discount for ParcelShop delivery. It does not change the fuel surcharge.
+        $parcelShopDiscount = $isParcelShop ? config('parcelable.GLS_PARCELSHOP_DISCOUNT') : 0;
 
-        return round($baseCost + ($dieselSurcharge * $baseCost) + ceil($weight) * $tollSurcharge + $codSurcharge, 2);
+        return round($baseCost + $dieselSurcharge - $parcelShopDiscount + max(1, ceil($weight)) * $tollSurcharge + $codSurcharge, 2);
     }
 }

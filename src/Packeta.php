@@ -243,98 +243,52 @@ class Packeta
         }
     }
 
-    /**
-     * Currently roughly precise only for CZ, SK, PL and HU. Progressive price of COD and insurance is mostly skipped.
-     *
-     * https://pickup-point.api.packeta.com/v5/d3b8401799d472fd/carrier/json?lang=cs
-     *
-     * @param ParcelableContract $parcelable
-     * @return float
-     */
+    # Packeta bills the weight that we send in createPacket, not a measured weight. Send the real weight.
+    # Order::weight is about the weight that GLS measures (median ratio 1.0, Nov 2026). 15 kg is the Packeta maximum.
+    public static function declaredWeight(float $weight): float
+    {
+        return min(15, $weight ?: 1);
+    }
+
+    # Prices and surcharges come from the Packeta invoices (config parcelable.PACKETA_*).
+    # Returns (vratka) are billed as a second parcel. This estimate does not include them.
     public static function getCostFor(ParcelableContract $parcelable): float
     {
-        $weight = $parcelable->weight * 1.85;
+        $weight = self::declaredWeight((float)$parcelable->weight);
+        # Home delivery orders have no carrier_id. carrier_id_inferred gives the Packeta home delivery carrier of the country.
+        $carrierId = (int)($parcelable->carrier_id_inferred ?? $parcelable->carrier_id) ?: null;
+        $country = $parcelable->country;
 
-        $baseCosts = [
-            'CZ' => [
-                5  => 42,
-                99 => 62,
-            ],
-            'SK' => [
-                5  => 62,
-                99 => 72,
-            ],
-            'PL' => [
-                null => [
-                    5  => 65,
-                    99 => 128,
-                ],
-                CarrierId::PL_INPOST->value => [ # InPost Paczkomaty
-                    5  => 145,
-                    10 => 175,
-                    99 => 185,
-                ],
-                14052 => [ # Polská Pošta PP
-                    10 => 110,
-                    99 => 170,
-                ],
-            ],
-            'HU' => [
-                null => [
-                    5  => 85,
-                    99 => 160,
-                ],
-                32970 => [ # FoxPost PP
-                    5  => 85,
-                    99 => 160,
-                ],
-                4539 => [ # Maďarská Pošta Box
-                    2  => 130,
-                    5  => 150,
-                    10 => 170,
-                    15 => 270,
-                ],
-                29760 => [ # Maďarská Pošta PP
-                    2  => 130,
-                    5  => 150,
-                    10 => 170,
-                    15 => 270,
-                    20 => 399,
-                ],
-            ],
-            'DE' => [
-                5  => 145,
-                99 => 165,
-            ],
-        ];
+        $priceList = config('parcelable.PACKETA_PRICE_LIST');
+        $countryList = $priceList[$country] ?? [];
+        $bands = $countryList[$carrierId ?? 'default'] ?? $countryList['default'] ?? config('parcelable.PACKETA_DEFAULT_PRICE_LIST');
 
-        $codSurcharges = [
-            14052 => 8,
-            32970 => 21,
-            29760 => 30,
-            4539  => 30,
-            null  => 15,
-        ];
+        $baseCost = collect($bands)->first(fn($cost, $weightLimit) => $weight <= $weightLimit) ?? end($bands);
 
-        $tollSurcharge = $weight > 5 ? 4.8 : 2.1;
-        $codSurcharge = $parcelable->is_cod ? $codSurcharges[$parcelable->carrier_id] ?? $codSurcharges[null] : 0;
-
-        $countryArray = $baseCosts[$parcelable->country] ?? $baseCosts['DE'];
-
-        if (is_array(reset($countryArray))) {
-            # Array is nested, descend deeper and select the particular courier company
-            $countryArray = $countryArray[$parcelable->carrier_id] ?? $countryArray[null];
+        $fuelSurcharge = $tollSurcharge = 0;
+        $isNetwork = $carrierId
+            ? in_array($carrierId, config('parcelable.PACKETA_NETWORK_CARRIERS'), true)
+            : in_array($country, config('parcelable.PACKETA_NETWORK_COUNTRIES'), true);
+        if ($isNetwork) {
+            $fuelSurcharge = $baseCost * config('parcelable.PACKETA_FUEL_SURCHARGE');
+            $tollSurcharge = ceil($weight) * config('parcelable.PACKETA_TOLL_SURCHARGE');
         }
 
-        $selectedCountryCosts = collect($countryArray);
+        $codSurcharge = 0;
+        if ($parcelable->is_cod) {
+            $codCosts = config('parcelable.PACKETA_COD_COSTS');
+            $codSurcharge = ($codCosts[$carrierId ?? $country] ?? $codCosts[$country] ?? $codCosts['default'])
+                + $parcelable->price_czk * config('parcelable.PACKETA_COD_CARD_PAYMENT');
+        }
 
-        # Take the first cost that is greater than or equal to the weight
-        $baseCost = $selectedCountryCosts->first(fn($cost, $weightLimit) => $weight <= $weightLimit) ?? 0;
-        $dieselSurcharge = $baseCost * 0.05; # 5% diesel surcharge, why do they state 6% in the docs?
+        $fixedSurcharge = config('parcelable.PACKETA_FIXED_SURCHARGES')[$carrierId ?? $country] ?? 0;
 
-        if ($parcelable->carrier_id) $tollSurcharge = $dieselSurcharge = 0; # No toll surcharge for external carriers
+        $insurance = 0;
+        if ($insuranceBands = config('parcelable.PACKETA_VALUE_INSURANCE')[$carrierId ?? $country] ?? null) {
+            $insurance = collect($insuranceBands)->first(fn($cost, $valueLimit) => $parcelable->price_czk <= $valueLimit) ?? end($insuranceBands);
+        }
 
-        return round($baseCost + $dieselSurcharge + $tollSurcharge + $codSurcharge, 2);
+        return round($baseCost + $fuelSurcharge + $tollSurcharge + $codSurcharge + $fixedSurcharge + $insurance, 2);
     }
 
     /**
