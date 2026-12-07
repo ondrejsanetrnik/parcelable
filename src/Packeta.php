@@ -255,7 +255,8 @@ class Packeta
     public static function getCostFor(ParcelableContract $parcelable): float
     {
         $weight = self::declaredWeight((float)$parcelable->weight);
-        $carrierId = $parcelable->carrier_id ? (int)$parcelable->carrier_id : null;
+        # Home delivery orders have no carrier_id. carrier_id_inferred gives the Packeta home delivery carrier of the country.
+        $carrierId = (int)($parcelable->carrier_id_inferred ?? $parcelable->carrier_id) ?: null;
         $country = $parcelable->country;
 
         $priceList = config('parcelable.PACKETA_PRICE_LIST');
