@@ -2,7 +2,15 @@
 
 This file is the one source of rules for agents in this repo (Claude Code, Cursor, Grok, Codex).
 `parcelable` is a Laravel package. It creates parcels with the carriers and reads their tracking status.
-Only the Gramodesky e-shop (`ondrejsanetrnik/gramodesky`) uses it. Read the rules of that repo too: its `AGENTS.md` applies here.
+The Gramodesky e-shop (`ondrejsanetrnik/gramodesky`) uses it, and a different company uses it too. Read the rules of Gramodesky: its `AGENTS.md` applies here.
+
+## Other users of the package
+
+- A different company uses this package. You cannot see its code, so you cannot find its callers with grep.
+- Keep each public part compatible: public methods and their parameters, the `Parcelable` trait, `ParcelableContract`, config keys, routes, migrations, the `parcels` table and the carrier classes.
+- Do not remove or rename a public part, and do not change what it returns. Add a new method or an optional parameter instead.
+- Give each new config key a default value that keeps the old behavior. Gramodesky-only behavior goes behind a config key or in Gramodesky.
+- If a change cannot stay compatible, stop and ask the user before you continue.
 
 ## Communication with the user
 

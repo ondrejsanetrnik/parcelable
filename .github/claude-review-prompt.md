@@ -8,6 +8,9 @@ access anywhere: your only outputs are PR comments.
 
 ## Project context
 
+- A different company also uses this package, and its code is not visible. A removed or renamed public
+  method, parameter, config key, route, trait method, `ParcelableContract` method or `parcels` column,
+  or a changed return value of a public method, without a backward-compatible path is a `[Bug]`.
 - Gramodesky publishes its own `config/parcelable.php` and this package does not merge its config. A new
   `config('parcelable.*')` key that the diff reads without a default is `null` on production unless the
   PR body says that the Gramodesky config gets the same key — treat as `[Bug]`.
