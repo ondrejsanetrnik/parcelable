@@ -58,7 +58,8 @@ Traps:
 - Some carriers send a false "delivered" scan on a return (DPD code 13). `ParcelCheckup` polls such parcels again for a while.
 - `ParcelObserver` sends the "parcel returns" e-mail to the customer. Keep its guards: no mail for a cancelled order, for an old parcel or for a hold-expiry scan. One mail for each return cycle. ⚠️
 - `ParcelCheckup` selects parcels by `created_at`, not `updated_at`. A poll touches `updated_at`, so an `updated_at` window never ends.
-- An unknown carrier status goes to `UnmappedCarrierStatusRecorder` (cache only). This package never sends to Slack. The shop sends the digest.
+- An unknown carrier status goes to `UnmappedCarrierStatusRecorder` (cache only). The package sends no Slack message for it. The shop sends the digest.
+- `ParcelObserver` sends a Slack message through `User::find(1)` if `parcelChange` fails for an order outside CZ. This calls a class of the host app.
 - Label routes show names and addresses. Keep them behind `parcelable.route_middleware`.
 - Gramodesky runs in Octane worker mode. Do not keep an order or a parcel in a static property.
 
