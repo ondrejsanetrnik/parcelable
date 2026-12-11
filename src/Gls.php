@@ -87,6 +87,7 @@ class Gls
         'Technický problém s ParcellBoxem' => 'V přepravě',
         'Nedoručeno do Boxu - plná kapacita' => 'V přepravě',
         'Nedoručeno do Boxu - technická závada' => 'V přepravě',
+        'Nedoručeno do Boxu - překročen rozměr pro uložení' => 'V přepravě',
         'Problém s doručením do ParcelShopu' => 'V přepravě',
         'Warehouse Error'                  => 'V přepravě',
         'Chyba skladu'                     => 'V přepravě',
@@ -503,7 +504,8 @@ class Gls
     private static function resolveMappedStatus($statuses, array $statusMap): ?string
     {
         $current = $statuses[0] ?? null;
-        $description = (string)($current?->StatusDescription ?? '');
+        # GLS sometimes sends a description with a trailing space.
+        $description = trim((string)($current?->StatusDescription ?? ''));
         $code = self::normalizeStatusCode($current?->StatusCode ?? '');
 
         $fromDescription = ($description !== '' && array_key_exists($description, $statusMap))
@@ -532,7 +534,7 @@ class Gls
     private static function statusesContainConsigneeCollection($statuses): bool
     {
         return $statuses->contains(function ($status): bool {
-            $description = (string)($status->StatusDescription ?? '');
+            $description = trim((string)($status->StatusDescription ?? ''));
             $code = self::normalizeStatusCode($status->StatusCode ?? '');
 
             return (self::STATUS_CODE_MAP[$code] ?? null) === 'Doručena'
