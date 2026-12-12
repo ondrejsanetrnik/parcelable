@@ -161,7 +161,7 @@ trait Parcelable
             'CZ'    => CarrierId::CZ_PACKETA_HD->value,
             'AT'    => CarrierId::AT_AUSTRIAN_POST_HD->value,
             'HU'    => CarrierId::HU_HUNGARIAN_POST_HD->value,
-            'DE'    => CarrierId::DE_HERMES_HD->value,
+            'DE'    => CarrierId::DE_DHL_HD->value,
             'PL'    => CarrierId::PL_PACKETA_HD->value,
             default => null,
         };
