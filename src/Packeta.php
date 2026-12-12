@@ -420,15 +420,15 @@ class Packeta
             '^CLFOX\d{15}$', # HU FoxPost Box
             '^H\d{19}$', # DE Hermes PP and HD
             '^3S[A-Z]{3}\d{10}$', # NL DHL Parcel
-            '^P[A-Z]{3}\d{9}(?:\d{13})?$', # HU Hungarian Post: PBYY453033606, the label adds 13 digits
+            '^P[A-Z]{3}\d{9}(?:\d{13})?$', # HU Hungarian Post, the label adds 13 digits
             '^\d{5}[A-Z]\d{6}$', # ES/PT MRW tracking number
-            '^\d{12}[A-Z]\d{9}$', # ES/PT MRW label: 300705026800J584689001
-            '^[A-Z]{2}\d{9}[A-Z]{2}$', # UPU S10 (Omniva LV/LT/EE, Lithuanian Post): CC567598156EE
-            '^\d[A-Z]{5}\d{12}$', # RO Sameday: AWB 1COLLN567435256 and parcel number 001
+            '^\d{12}[A-Z]\d{9}$', # ES/PT MRW label
+            '^[A-Z]{2}\d{9}[A-Z]{2}$', # UPU S10 (Omniva LV/LT/EE, Lithuanian Post)
+            '^\d[A-Z]{5}\d{12}$', # RO Sameday: AWB and parcel number
             '^32\d{22}$', # BE bpost
-            '^RTZ\d[A-Z]{2}\d{3}[A-Z]\d{6}$', # IT Poste Punto Poste: RTZ and the tracking number 3UW166K039269
+            '^RTZ\d[A-Z]{2}\d{3}[A-Z]\d{6}$', # IT Poste Punto Poste: RTZ and the tracking number
             '^%?\d{10}[A-Z]\d{16}$', # FR Colissimo, scanners can drop the "%"
-            '^\d{16}[A-Z]\d{4}$', # RO FAN Courier: 7000188451000001F4708
+            '^\d{16}[A-Z]\d{4}$', # RO FAN Courier
             '^\d{22}$', # AT Austrian Post
         ];
 
