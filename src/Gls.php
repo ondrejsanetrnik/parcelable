@@ -170,6 +170,19 @@ class Gls
 
     public const URL = 'https://api.mygls.cz/ParcelService.svc/json/';
 
+    # The shop keeps phones as digits with the dial code, sometimes with "+" or spaces.
+    # GLS sends the ParcelShop SMS to this number, so send one format: "+" and digits.
+    # A national number (leading 0 or 9 digits or fewer) has no dial code. Send it without "+".
+    public static function internationalPhone(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', (string)$phone) ?? '';
+        if (str_starts_with($digits, '00')) $digits = substr($digits, 2);
+
+        if ($digits === '' || str_starts_with($digits, '0') || strlen($digits) <= 9) return $digits;
+
+        return '+' . $digits;
+    }
+
     private static function hashPassword()
     {
         return '[' . implode(',', unpack('C*', hash('sha512', config('parcelable.GLS_PASSWORD'), true))) . ']';
@@ -339,7 +352,7 @@ class Gls
                 'City'            => $entity->parcelshop_city ?? $entity->city,
                 'ContactEmail'    => $entity->email,
                 'ContactName'     => $entity->name,
-                'ContactPhone'    => $entity->phone,
+                'ContactPhone'    => self::internationalPhone($entity->phone),
                 'CountryIsoCode'  => $entity->country,
                 'HouseNumber'     => '',
                 'Name'            => $entity->gls_packet ?? $entity->name,
