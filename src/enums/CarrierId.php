@@ -60,7 +60,7 @@ enum CarrierId: int
             self::NL_DHL_PP->value,
             self::ES_MRW_PP->value,
 
-            # TODO add those below to the Packeta::isBarcode() fn
+            # Packeta::isBarcode() does not know GR_BOXNOW_BOX (10 digits only) and BG_SPEEDY_PP (28 digits, the same as DPD).
             self::LV_OMNIVA_BOX->value,
             self::LT_OMNIVA_BOX->value,
             self::RO_SAMEDAY_BOX->value,
