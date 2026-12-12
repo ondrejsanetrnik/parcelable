@@ -3,7 +3,10 @@
 namespace Ondrejsanetrnik\Parcelable;
 
 use App\Models\Entity;
+use Carbon\Carbon;
+use DateTimeZone;
 use Exception;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Ondrejsanetrnik\Core\CoreResponse;
@@ -14,6 +17,7 @@ use SoapFault;
 /**
  * @method static packetStatus(int $parcelNumber)
  * @method static packetTracking(int $parcelNumber)
+ * @method static packetCourierTracking(int $packetId)
  * @method static createPacketClaimWithPassword(array $array)
  * @method static packetLabelPdf($id, string $string, int $int)
  * @method static createPacket(array $array)
@@ -50,6 +54,36 @@ class Packeta
         'storage time expired'            => 'Připravena k vyzvednutí',
         'returned'                        => 'Vrácena obchodu',
         'cancelled'                       => 'Stornována',
+    ];
+
+    /**
+     * statusCode values of external carriers that mean "ready for pickup" at the point or in the box.
+     * packetCourierTracking gives the code of the carrier, not a Packeta code. The docs have no list,
+     * so these come from the courier tracking of real parcels (December 2026).
+     * FR Colissimo gives no courier tracking ("Data is not available").
+     */
+    public const COURIER_READY_FOR_PICKUP = [
+        'bebpostpickup'        => ['410'],
+        'bgboxnowbox'          => ['final-destination'],
+        'bgecontpickupdirect'  => ['in_delivery_office'],
+        'bgspeedyoffice'       => ['134'],
+        'dehermesdirectpickup' => ['55-1-5'],
+        'esmrwpickup'          => ['07', '70'],
+        'greltapickup'         => ['9972'],
+        'grboxnowbox'          => ['final-destination'],
+        'hrboxnowbox'          => ['final-destination'],
+        'hufoxpostbox'         => ['OPERIN'],
+        'hupostpickup'         => ['Mail item available for collection at post office'],
+        'itbartolinipickup'    => ['722'],
+        'itpostpickup'         => ['ARP'],
+        'itpostpoint'          => ['ARP'],
+        'ltpostbox'            => ['PARCEL_DELIVERED'],
+        'nlbpostdhlpickup'     => ['410'],
+        'plpaczkomaty'         => ['ready_to_pickup', 'stack_in_box_machine'],
+        'plpostpickup'         => ['Ready for pick up at the point'],
+        'ptmrwpickup'          => ['07'],
+        'rosamedaybox'         => ['78'],
+        'sepostnordpickup'     => ['z114', '1'],
     ];
 
     public static function __callStatic(string $method, array $parameters): CoreResponse
@@ -130,6 +164,67 @@ class Packeta
         }
 
         return $response;
+    }
+
+    /**
+     * The time when the external carrier made the parcel ready for pickup, in the app timezone.
+     * Packeta tracking stops at "handed to carrier" for these parcels. Data is null if the carrier has no such row.
+     */
+    public static function getCourierReadyForPickupAt(string|int $parcelNumber): CoreResponse
+    {
+        if (!is_int($parcelNumber)) {
+            $parcelNumber = intval(ltrim($parcelNumber, 'Zz'));
+        }
+
+        $response = self::packetCourierTracking($parcelNumber);
+        if (!$response->success) {
+            return $response;
+        }
+
+        $records = $response->data->record ?? [];
+        if (!is_array($records)) {
+            $records = [$records];
+        }
+
+        $readyAt = null;
+        foreach ($records as $record) {
+            $carrierClass = (string)($record->carrierClass ?? '');
+            if (!in_array((string)($record->statusCode ?? ''), self::COURIER_READY_FOR_PICKUP[$carrierClass] ?? [], true)) {
+                continue;
+            }
+
+            # The docs say: the time is the local time of the carrier. carrierClass starts with the country code.
+            $at = Carbon::parse((string)$record->dateTime, self::carrierTimezone($carrierClass))->setTimezone(config('app.timezone'));
+            if (!$readyAt || $at->lt($readyAt)) {
+                $readyAt = $at;
+            }
+        }
+
+        $carrierClass = (string)($records[0]->carrierClass ?? '');
+        if ($carrierClass !== '' && !isset(self::COURIER_READY_FOR_PICKUP[$carrierClass])
+            && Cache::add('packeta-courier-unknown-carrier:' . $carrierClass, true, now()->addDay())) {
+            Log::channel('separated')->warning('Packeta courier carrier has no ready-for-pickup codes', [
+                'carrierClass' => $carrierClass,
+                'parcelNumber' => $parcelNumber,
+                'statuses'     => array_map(fn($record) => ($record->statusCode ?? '') . ' | ' . ($record->externalStatusName ?? ''), $records),
+            ]);
+        }
+
+        $response->data = $readyAt;
+
+        return $response;
+    }
+
+    private static function carrierTimezone(string $carrierClass): string
+    {
+        $zones = DateTimeZone::listIdentifiers(DateTimeZone::PER_COUNTRY, strtoupper(substr($carrierClass, 0, 2)));
+        foreach ($zones as $zone) {
+            if (str_starts_with($zone, 'Europe/')) {
+                return $zone;
+            }
+        }
+
+        return 'Europe/Prague';
     }
 
     /**
