@@ -41,12 +41,12 @@ class ParcelController extends Controller
         }
 
         if (!Storage::disk('private')->exists('labels/' . $parcel->label_name_pdf)) {
-            if ($parcel->carrier == 'Zásilkovna')
-                Packeta::getLabel($parcel->tracking_number, $parcel->parcelable?->carrier_id_inferred);
-            //            elseif ($parcel->carrier == 'GLS')
-            //                Gls::printLabels(Gls::generateJson($par));
-            else {
+            if ($parcel->carrier != 'Zásilkovna') {
                 return redirect()->back()->with('error', 'Soubor nenalezen');
+            }
+
+            if (!Packeta::fetchLabelWithRetry($parcel->tracking_number, $parcel->parcelable?->carrier_id_inferred)) {
+                return redirect()->back()->with('error', 'Zásilkovna štítek ještě nepřipravila. Zkus to za chvíli znovu.');
             }
         }
 

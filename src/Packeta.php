@@ -338,6 +338,20 @@ class Packeta
         }
     }
 
+    # Right after createPacket, Packeta can still have no label PDF. Wait one second and try again once.
+    public static function fetchLabelWithRetry(int $id, ?int $carrierId = null): bool
+    {
+        $path = 'labels/' . $id . '.pdf';
+
+        self::getLabel($id, $carrierId);
+        if (Storage::disk('private')->exists($path)) return true;
+
+        sleep(1);
+        self::getLabel($id, $carrierId);
+
+        return Storage::disk('private')->exists($path);
+    }
+
     # Packeta bills the weight that we send in createPacket, not a measured weight. Send the real weight.
     # Order::weight is about the weight that GLS measures (median ratio 1.0, Nov 2026). 15 kg is the Packeta maximum.
     public static function declaredWeight(float $weight): float
