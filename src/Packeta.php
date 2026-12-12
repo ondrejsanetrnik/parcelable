@@ -411,15 +411,25 @@ class Packeta
     {
         if (!$barcode) return false;
 
+        # Carriers of CarrierId::getAllowedIdsForDirectLabelPrinting() print their own label. All other carriers get the Z label.
+        # The patterns come from the barcodes on real labels (Dec 2026). They must not overlap with GLS, DPD and Allegro One.
         $regexes = [
             '^Z\d{10}$', # Standard Packeta barcode
             '^[56]\d{23}$', # InPost Paczkomaty
             '^PX\d{10}$', # Poczta Polska
             '^CLFOX\d{15}$', # HU FoxPost Box
-            '^H\d{19}$', # DE Hermes PP
+            '^H\d{19}$', # DE Hermes PP and HD
             '^3S[A-Z]{3}\d{10}$', # NL DHL Parcel
-            '^(?:PB|PN)ZDE\d{8}$', # HU Hungarian Post
-            '^\d{5}[A-Z]\d{6}$', # ES MRW
+            '^P[A-Z]{3}\d{9}(?:\d{13})?$', # HU Hungarian Post: PBYY453033606, the label adds 13 digits
+            '^\d{5}[A-Z]\d{6}$', # ES/PT MRW tracking number
+            '^\d{12}[A-Z]\d{9}$', # ES/PT MRW label: 300705026800J584689001
+            '^[A-Z]{2}\d{9}[A-Z]{2}$', # UPU S10 (Omniva LV/LT/EE, Lithuanian Post): CC567598156EE
+            '^\d[A-Z]{5}\d{12}$', # RO Sameday: AWB 1COLLN567435256 and parcel number 001
+            '^32\d{22}$', # BE bpost
+            '^RTZ\d[A-Z]{2}\d{3}[A-Z]\d{6}$', # IT Poste Punto Poste: RTZ and the tracking number 3UW166K039269
+            '^%?\d{10}[A-Z]\d{16}$', # FR Colissimo, scanners can drop the "%"
+            '^\d{16}[A-Z]\d{4}$', # RO FAN Courier: 7000188451000001F4708
+            '^\d{22}$', # AT Austrian Post
         ];
 
         return preg_match('/' . implode('|', $regexes) . '/i', $barcode) === 1;
