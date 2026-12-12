@@ -17,6 +17,7 @@ enum CarrierId: int
     case HU_FOXPOST_BOX = 32970;
     case DE_HERMES_PP = 6828;
     case DE_HERMES_HD = 6373;
+    case DE_DHL_HD = 39103;
     case NL_DHL_PP = 8001;
     case HU_HUNGARIAN_POST_PP = 4539;
     case HU_HUNGARIAN_POST_HD = 763;
@@ -57,6 +58,7 @@ enum CarrierId: int
             self::HU_HUNGARIAN_POST_BOX->value,
             self::DE_HERMES_PP->value,
             self::DE_HERMES_HD->value,
+            self::DE_DHL_HD->value,
             self::NL_DHL_PP->value,
             self::ES_MRW_PP->value,
 
