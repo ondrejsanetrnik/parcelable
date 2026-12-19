@@ -359,6 +359,15 @@ class Packeta
         return min(15, $weight ?: 1);
     }
 
+    # Some contracts have no insurance only if each parcel declares at most a limit (config parcelable.PACKETA_MAX_DECLARED_VALUE).
+    # The limit is in the national currency of the country, the same currency as the packet.
+    public static function declaredValue(float $value, ?int $carrierId): float
+    {
+        $limit = config('parcelable.PACKETA_MAX_DECLARED_VALUE')[$carrierId ?? 0] ?? null;
+
+        return $limit === null ? $value : min($value, $limit);
+    }
+
     # Prices and surcharges come from the Packeta invoices (config parcelable.PACKETA_*).
     # Returns (vratka) are billed as a second parcel. This estimate does not include them.
     public static function getCostFor(ParcelableContract $parcelable): float
