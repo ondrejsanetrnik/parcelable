@@ -161,7 +161,7 @@ trait Parcelable
             'CZ'    => CarrierId::CZ_PACKETA_HD->value,
             'AT'    => CarrierId::AT_AUSTRIAN_POST_HD->value,
             'HU'    => CarrierId::HU_HUNGARIAN_POST_HD->value,
-            'DE'    => CarrierId::DE_HERMES_HD->value,
+            'DE'    => CarrierId::DE_DHL_HD->value,
             'PL'    => CarrierId::PL_PACKETA_HD->value,
             default => null,
         };
@@ -290,7 +290,7 @@ trait Parcelable
             'currency'           => $this->national_currency,
             'size'               => $this->size_for_external_carrier,
             'cod'                => $this->cod_for_parcel,
-            'value'              => $this->value_for_parcel,
+            'value'              => Packeta::declaredValue($this->value_for_parcel, $this->carrier_id_inferred),
             'weight'             => Packeta::declaredWeight((float)$this->weight),
             'eshop'              => $this->eshop,
         ];
