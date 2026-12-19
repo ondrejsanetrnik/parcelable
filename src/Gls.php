@@ -29,6 +29,7 @@ class Gls
         'P&S/P&R vytisknut'                => 'Čeká na vyzvednutí kurýrem',
         'Není balík P&S/P&R'               => 'Čeká na vyzvednutí kurýrem',
         'P&S/P&R - žádný balík k vyzvednutí' => 'Čeká na vyzvednutí kurýrem',
+        'P&S/P&R - probíhá vyzvednutí'       => 'Čeká na vyzvednutí kurýrem',
         'Balík není připraven'             => 'Čeká na vyzvednutí kurýrem',
         'Vyzvednuto'                       => 'Přijata k přepravě',
         'Successful pick up'               => 'Přijata k přepravě',

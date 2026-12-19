@@ -70,6 +70,7 @@ class Dpd
         'Parcel is scanned on hub'                            => 'V přepravě',
         'Parcel is at the warehouse waiting for delivery'     => 'V přepravě',
         'Parcel is between dispatch and delivery depot'       => 'V přepravě',
+        'Loading scan'                                        => 'V přepravě',
         'Parcel was not dispatched'                           => 'V přepravě',
         'Inbound Anomaly/Incident'                            => 'V přepravě',
         # Ambiguous: may forward to another depot OR return — sticky return covers real returns.
