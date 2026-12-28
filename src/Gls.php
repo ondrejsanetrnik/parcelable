@@ -320,6 +320,11 @@ class Gls
 
         if ($entity->payment == 'Dobírka') $cod = str_replace(',', '.', $entity->dueInCurrencyAndCountry);
 
+        # GLS allows COD for each client number and country separately.
+        $codClientId = (float)($cod ?? 0) > 0
+            ? config('parcelable.GLS_COD_CLIENT_IDS', [])[$entity->country] ?? null
+            : null;
+
         $isClaim = $type == 'claim';
 
         $serviceList = [];
@@ -343,7 +348,7 @@ class Gls
         if ($isClaim) $serviceList[] = ['Code' => 'PSS'];
 
         $parcelArray = [
-            'ClientNumber'                                 => $config['id'],
+            'ClientNumber'                                 => $codClientId ?? $config['id'],
             'ClientReference'                              => $entity->id,
             'CODAmount'                                    => $cod ?? 0,
             'CODReference'                                 => $entity->id,
