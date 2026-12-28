@@ -24,6 +24,9 @@ return [
         ],
     ],
 
+    # Client number for COD parcels to a country, for example 'PL' => '123456'. Other parcels use GLS_CLIENTS.
+    'GLS_COD_CLIENT_IDS' => [],
+
     'BALIKOVNA_BASE_URL'        => 'https://b2b-test.postaonline.cz:444/restservices/ZSKService/v1/',
     'BALIKOVNA_API_TOKEN'       => env('BALIKOVNA_API_TOKEN'),
     'BALIKOVNA_SECRET_KEY'      => env('BALIKOVNA_SECRET_KEY'),
