@@ -89,6 +89,8 @@ class Gls
         'Nedoručeno do Boxu - plná kapacita' => 'V přepravě',
         'Nedoručeno do Boxu - technická závada' => 'V přepravě',
         'Nedoručeno do Boxu - překročen rozměr pro uložení' => 'V přepravě',
+        'Nedoručeno do Boxu - poškozeno balení' => 'V přepravě',
+        'Poškozený balík do ParcelShopu'   => 'V přepravě',
         'Problém s doručením do ParcelShopu' => 'V přepravě',
         'Warehouse Error'                  => 'V přepravě',
         'Chyba skladu'                     => 'V přepravě',

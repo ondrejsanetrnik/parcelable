@@ -71,6 +71,8 @@ class Dpd
         'Parcel is at the warehouse waiting for delivery'     => 'V přepravě',
         'Parcel is between dispatch and delivery depot'       => 'V přepravě',
         'Loading scan'                                        => 'V přepravě',
+        # A real return scan comes later. "Na cestě zpátky" here sends the return e-mail to the customer too early.
+        'Parcel was refused'                                  => 'V přepravě',
         'Parcel was not dispatched'                           => 'V přepravě',
         'Inbound Anomaly/Incident'                            => 'V přepravě',
         # Ambiguous: may forward to another depot OR return — sticky return covers real returns.
@@ -101,6 +103,7 @@ class Dpd
         'Expired storage time - with COD'                     => 'V přepravě',
         'Expired storage time - without COD'                  => 'V přepravě',
         'Resend sms notification'                             => 'V přepravě',
+        'N/A'                                                 => 'V přepravě',
     ];
 
     # GeoAPI noise — skip when choosing current status so code 18 cannot hide pickup.

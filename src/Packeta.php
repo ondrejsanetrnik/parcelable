@@ -36,6 +36,7 @@ class Packeta
         'departed'                        => 'V přepravě',
         'no favourite point set redirect' => 'V přepravě',
         'favourite point redirect'        => 'V přepravě',
+        'no favourite point available redirect' => 'V přepravě',
         'on demand redirect'              => 'V přepravě',
         'packet under investigation'      => 'V přepravě',
         'packet investigation resolved'   => 'V přepravě',
